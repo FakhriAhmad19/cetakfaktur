@@ -15,7 +15,7 @@ from typing import Callable, Iterable
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from . import ROOT
-from .calc import Faktur, format_angka, hitung, tanggal_indo
+from .calc import Faktur, format_angka, format_uang, hitung, tanggal_indo
 
 _env = Environment(
     loader=FileSystemLoader(ROOT / "templates"),
@@ -24,6 +24,7 @@ _env = Environment(
     lstrip_blocks=True,
 )
 _env.filters["angka"] = format_angka
+_env.filters["uang"] = format_uang
 _env.filters["tgl"] = tanggal_indo
 
 
@@ -63,9 +64,17 @@ def html_ke_pdf(html: str) -> bytes:
     return HTML(string=html, base_url=str(ROOT)).write_pdf()
 
 
-def nama_file(f: Faktur) -> str:
-    dasar = f"{f.no_faktur}_{f.kirim_nama}"
-    return re.sub(r"[^\w\-]+", "-", dasar).strip("-")[:120] + ".pdf"
+def nama_file(f: Faktur, terpakai: set[str] | None = None) -> str:
+    """Nama file aman. Jika `terpakai` diberikan, nama dijamin unik (tanpa membedakan
+    huruf besar/kecil, karena sistem file macOS/Windows juga tidak membedakannya)."""
+    dasar = re.sub(r"[^\w\-]+", "-", f"{f.no_faktur}_{f.kirim_nama}").strip("-")[:120] or "faktur"
+    nama, n = dasar, 1
+    while terpakai is not None and nama.lower() in terpakai:
+        n += 1
+        nama = f"{dasar}_{n}"
+    if terpakai is not None:
+        terpakai.add(nama.lower())
+    return nama + ".pdf"
 
 
 def buat_pdf_semua(
@@ -75,9 +84,10 @@ def buat_pdf_semua(
     progres: Callable[[int, int, Faktur], None] | None = None,
 ) -> list[Path]:
     folder.mkdir(parents=True, exist_ok=True)
+    terpakai = {p.stem.lower() for p in folder.glob("*.pdf")}
     hasil = []
     for i, f in enumerate(daftar, start=1):
-        path = folder / nama_file(f)
+        path = folder / nama_file(f, terpakai)
         path.write_bytes(html_ke_pdf(render_html(f, cfg)))
         hasil.append(path)
         if progres:

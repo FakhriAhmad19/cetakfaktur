@@ -80,11 +80,21 @@ def hitung(faktur: Faktur, ppn_persen: float | Decimal = 0) -> Ringkasan:
 
 
 def format_angka(n: Decimal | int | float) -> str:
-    """1169500 -> '1.169.500', 2.5 -> '2,5', 1250.75 -> '1.250,75'."""
+    """Untuk jumlah/qty: 1169500 -> '1.169.500', 2.5 -> '2,5', 0.75 -> '0,75'."""
     d = Decimal(str(n))
     if d == d.to_integral_value():
         return f"{int(d):,}".replace(",", ".")
     s = f"{d:,.2f}".rstrip("0").rstrip(".")
+    return s.replace(",", "#").replace(".", ",").replace("#", ".")
+
+
+def format_uang(n: Decimal | int | float) -> str:
+    """Untuk rupiah: bulat tanpa desimal, selain itu selalu 2 desimal.
+    1169500 -> '1.169.500', 1250.5 -> '1.250,50'."""
+    d = Decimal(str(n))
+    if d == d.to_integral_value():
+        return f"{int(d):,}".replace(",", ".")
+    s = f"{d.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP):,.2f}"
     return s.replace(",", "#").replace(".", ",").replace("#", ".")
 
 

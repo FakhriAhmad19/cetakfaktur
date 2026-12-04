@@ -11,8 +11,17 @@
   /* ===== Pengaturan kertas ===== */
   @page {
     size: A4;
-    margin: 14mm 14mm 16mm 14mm;
+    margin: 12mm 14mm 15mm 14mm;
+    @bottom-left {
+      content: string(nofaktur);
+      font-family: "Times New Roman", Times, serif; font-size: 8pt; color: #5b6470;
+    }
+    @bottom-right {
+      content: "Halaman " counter(page) " dari " counter(pages);
+      font-family: "Times New Roman", Times, serif; font-size: 8pt; color: #5b6470;
+    }
   }
+  .ref-nofaktur { string-set: nofaktur content(); }
 
   :root {
     --aksen: {{ warna }};
@@ -50,6 +59,7 @@
   }
 
   table { border-collapse: collapse; width: 100%; }
+  .kotak, .perusahaan, .terbilang, .bayar td { overflow-wrap: anywhere; }
   td, th { vertical-align: top; }
   .kanan { text-align: right; }
   .tengah { text-align: center; }
@@ -72,21 +82,21 @@
   .perusahaan div { font-size: 9.5pt; color: var(--redup); }
 
   .judul {
-    font-size: 22pt; font-weight: 700; letter-spacing: 3pt;
-    color: var(--aksen); text-align: right; margin-bottom: 2mm;
+    font-size: 20pt; font-weight: 700; letter-spacing: 3pt;
+    color: var(--aksen); text-align: right; margin-bottom: 1mm;
   }
   .info-faktur { width: auto; margin-left: auto; }
-  .info-faktur td { padding: 0.6mm 0 0.6mm 4mm; font-size: 10pt; }
+  .info-faktur td { padding: 0.3mm 0 0.3mm 4mm; font-size: 10pt; }
   .info-faktur td:first-child { color: var(--redup); padding-left: 0; }
 
-  .garis-kop { border: 0; border-top: 2px solid var(--aksen); margin: 4mm 0 4mm; }
+  .garis-kop { border: 0; border-top: 2px solid var(--aksen); margin: 3mm 0 3mm; }
 
   /* ===== Pelanggan ===== */
   .pihak td { width: 50%; }
   .kotak {
     border: 1px solid var(--garis);
     border-radius: 1.5mm;
-    padding: 3mm 4mm;
+    padding: 2.5mm 4mm;
   }
   .label {
     font-size: 8.5pt; font-weight: 700; letter-spacing: 1pt;
@@ -95,18 +105,21 @@
   .pihak .nama-pelanggan { font-size: 11pt; font-weight: 700; margin-bottom: 1mm; }
 
   /* ===== Tabel item ===== */
-  .item { margin-top: 6mm; }
+  /* fixed: lebar kolom angka tidak bisa didorong keluar oleh teks panjang */
+  .item { margin-top: 5mm; table-layout: fixed; }
+  .item td { overflow-wrap: anywhere; word-break: break-word; }
   .item th {
     background: var(--aksen); color: #fff;
     font-size: 9.5pt; font-weight: 700;
-    padding: 2.2mm 2mm; text-align: left;
+    padding: 2mm 2mm; text-align: left;
   }
   .item th.kanan { text-align: right; }
   .item th.tengah { text-align: center; }
   .item td {
-    padding: 1.8mm 2mm;
+    padding: 1.4mm 2mm;
     border-bottom: 1px solid var(--garis);
     font-size: 10pt;
+    line-height: 1.25;
   }
   .item tbody tr:nth-child(even) td { background: var(--latar); }
   .item tr { page-break-inside: avoid; }
@@ -114,16 +127,16 @@
   .item .ket { font-size: 9pt; color: var(--redup); }
 
   /* ===== Total ===== */
-  .bawah { margin-top: 4mm; page-break-inside: avoid; }
+  .bawah { margin-top: 3mm; page-break-inside: avoid; }
   .bawah > tbody > tr > td { padding: 0; }
   .terbilang {
     background: var(--latar);
     border-left: 3px solid var(--aksen);
-    padding: 3mm 4mm;
+    padding: 2.5mm 4mm;
     font-style: italic;
     margin-right: 8mm;
   }
-  .bayar { width: auto; margin-top: 4mm; margin-right: 8mm; font-size: 10pt; }
+  .bayar { width: auto; margin-top: 3mm; margin-right: 8mm; font-size: 10pt; }
   .bayar td { padding: 0.5mm 4mm 0.5mm 0; }
 
   .total td { padding: 1.6mm 2mm; font-size: 10.5pt; }
@@ -135,20 +148,21 @@
   }
 
   /* ===== Tanda tangan ===== */
-  .ttd { margin-top: 8mm; page-break-inside: avoid; }
+  .penutup { page-break-inside: avoid; }
+  .ttd { margin-top: 4mm; }
   .ttd td { width: 33.33%; text-align: center; font-size: 10.5pt; vertical-align: bottom; }
-  .ttd .ruang { height: 20mm; }
-  .ttd .ruang img { max-height: 20mm; max-width: 45mm; }
+  .ttd .ruang { height: 15mm; }
+  .ttd .ruang img { max-height: 15mm; max-width: 45mm; }
   .ttd .garis-ttd { border-top: 1px solid var(--teks); width: 50mm; margin: 0 auto; padding-top: 1mm; min-height: 6mm; }
   .ttd .jabatan { font-size: 9.5pt; color: var(--redup); }
 
   /* ===== Catatan ===== */
   .catatan {
-    margin-top: 6mm;
-    padding-top: 3mm;
+    margin-top: 4mm;
+    padding-top: 2mm;
     border-top: 1px dashed var(--garis);
-    page-break-inside: avoid;
-    font-size: 9pt; color: var(--redup);
+    font-size: 8.5pt; color: var(--redup);
+    line-height: 1.3;
   }
   .catatan ol { margin: 1mm 0 0; padding-left: 4.5mm; }
 </style>
@@ -175,7 +189,7 @@
       <td style="width:70mm">
         <div class="judul">{{ p.judul }}</div>
         <table class="info-faktur">
-          <tr><td>{{ lb.no_faktur }}</td><td class="tebal">{{ f.no_faktur }}</td></tr>
+          <tr><td>{{ lb.no_faktur }}</td><td class="tebal ref-nofaktur">{{ f.no_faktur }}</td></tr>
           <tr><td>{{ lb.tanggal }}</td><td>{{ f.tanggal | tgl }}</td></tr>
           {% if jatuh_tempo %}<tr><td>{{ lb.jatuh_tempo }}</td><td>{{ jatuh_tempo | tgl }}</td></tr>{% endif %}
           {% if f.no_po %}<tr><td>{{ lb.no_po }}</td><td>{{ f.no_po }}</td></tr>{% endif %}
@@ -221,9 +235,9 @@
         <td>{{ it.nama_barang }}{% if it.keterangan %}<div class="ket">{{ it.keterangan }}</div>{% endif %}</td>
         <td class="kanan">{{ it.qty | angka }}</td>
         <td>{{ it.satuan }}</td>
-        <td class="kanan">{{ it.harga | angka }}</td>
-        {% if r.ada_diskon %}<td class="kanan">{{ (it.diskon | angka) if it.diskon else "-" }}</td>{% endif %}
-        <td class="kanan">{{ it.jumlah | angka }}</td>
+        <td class="kanan">{{ it.harga | uang }}</td>
+        {% if r.ada_diskon %}<td class="kanan">{{ (it.diskon | uang) if it.diskon else "-" }}</td>{% endif %}
+        <td class="kanan">{{ it.jumlah | uang }}</td>
       </tr>
       {% endfor %}
     </tbody>
@@ -254,15 +268,16 @@
       </td>
       <td>
         <table class="total">
-          {% if r.ada_diskon or r.ppn %}<tr><td>Total Harga</td><td>Rp {{ r.total_harga | angka }}</td></tr>{% endif %}
-          {% if r.ada_diskon %}<tr><td>Total Diskon</td><td>- Rp {{ r.total_diskon | angka }}</td></tr>{% endif %}
-          {% if r.ppn %}<tr><td>PPN {{ r.ppn_persen | angka }}%</td><td>Rp {{ r.ppn | angka }}</td></tr>{% endif %}
-          <tr class="grand"><td>TOTAL</td><td>Rp {{ r.total | angka }}</td></tr>
+          {% if r.ada_diskon or r.ppn %}<tr><td>Total Harga</td><td>Rp {{ r.total_harga | uang }}</td></tr>{% endif %}
+          {% if r.ada_diskon %}<tr><td>Total Diskon</td><td>- Rp {{ r.total_diskon | uang }}</td></tr>{% endif %}
+          {% if r.ppn %}<tr><td>PPN {{ r.ppn_persen | angka }}%</td><td>Rp {{ r.ppn | uang }}</td></tr>{% endif %}
+          <tr class="grand"><td>TOTAL</td><td>Rp {{ r.total | uang }}</td></tr>
         </table>
       </td>
     </tr>
   </table>
 
+  <div class="penutup">
   <!-- ===== TANDA TANGAN ===== -->
   {% if tt.kiri.tampil or tt.tengah.tampil or tt.kanan.tampil %}
   <table class="ttd">
@@ -299,6 +314,7 @@
     </ol>
   </div>
   {% endif %}
+  </div>
 
 </div>
 </body>

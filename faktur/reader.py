@@ -77,6 +77,9 @@ def _angka(v) -> Decimal:
     if isinstance(v, (int, float)):
         return Decimal(str(v))
     s = str(v).strip().replace("Rp", "").replace("rp", "").replace(" ", "")
+    if re.fullmatch(r"-?\d{1,3}(,\d{3})+", s):     # 1,250 / 1,250,000 (format Inggris)
+        raise ValueError(f"'{v}' ambigu: koma dipakai sebagai pemisah ribuan. "
+                         f"Tulis tanpa pemisah (mis. {s.replace(',', '')}) atau pakai format angka Excel")
     if "," in s and "." in s:                      # 1.250.000,50
         s = s.replace(".", "").replace(",", ".")
     elif re.fullmatch(r"-?\d{1,3}(\.\d{3})+", s):   # 1.250.000

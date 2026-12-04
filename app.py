@@ -5,13 +5,14 @@ import base64
 import copy
 import hashlib
 import io
+import json
 from datetime import datetime
 from pathlib import Path
 
 import streamlit as st
 
 from faktur import ROOT, config, reader, render
-from faktur.calc import format_angka, hitung, tanggal_indo
+from faktur.calc import format_uang, hitung, tanggal_indo
 from faktur.contoh import contoh_faktur, template_excel_bytes
 
 st.set_page_config(page_title="Cetak Faktur", page_icon="🧾", layout="wide")
@@ -82,7 +83,7 @@ def halaman_cetak() -> None:
     m1, m2, m3 = st.columns(3)
     m1.metric("Jumlah faktur", len(hasil.faktur))
     m2.metric("Jumlah baris barang", sum(len(f.items) for f in hasil.faktur))
-    m3.metric("Total semua faktur", "Rp " + format_angka(sum(r.total for r in ringkas.values())))
+    m3.metric("Total semua faktur", "Rp " + format_uang(sum(r.total for r in ringkas.values())))
 
     st.subheader("Daftar faktur")
     tabel = st.data_editor(
@@ -93,7 +94,7 @@ def halaman_cetak() -> None:
                 "Tanggal": tanggal_indo(f.tanggal),
                 "Dikirim ke": f.kirim_nama,
                 "Item": len(f.items),
-                "Total": "Rp " + format_angka(ringkas[f.no_faktur].total),
+                "Total": "Rp " + format_uang(ringkas[f.no_faktur].total),
             }
             for f in hasil.faktur
         ],
@@ -112,6 +113,11 @@ def halaman_cetak() -> None:
         f = next(x for x in hasil.faktur if x.no_faktur == no)
         preview(render.render_html(f, cfg))
 
+    # Hasil PDF hanya berlaku untuk kombinasi file + pilihan + pengaturan yang sama.
+    tanda = hashlib.sha1(
+        json.dumps([id_file, [f.no_faktur for f in terpilih], cfg], sort_keys=True, default=str).encode()
+    ).hexdigest()
+
     st.divider()
     if st.button(f"Buat PDF ({len(terpilih)} faktur)", type="primary", disabled=not terpilih):
         folder = ROOT / "output" / datetime.now().strftime("%Y-%m-%d_%H%M%S")
@@ -125,11 +131,15 @@ def halaman_cetak() -> None:
         except Exception as e:
             st.error(f"Gagal membuat PDF: {e}")
             return
-        st.session_state.hasil_pdf = {"id_file": id_file, "folder": folder, "paths": paths}
+        st.session_state.hasil_pdf = {"id_file": id_file, "tanda": tanda, "folder": folder, "paths": paths}
 
     hasil_pdf = st.session_state.get("hasil_pdf")
     if hasil_pdf and hasil_pdf["id_file"] == id_file:
-        tampil_hasil(hasil_pdf["folder"], hasil_pdf["paths"])
+        if hasil_pdf["tanda"] == tanda:
+            tampil_hasil(hasil_pdf["folder"], hasil_pdf["paths"])
+        else:
+            st.info("Pilihan faktur atau pengaturan berubah sejak PDF terakhir dibuat. "
+                    "Klik **Buat PDF** lagi agar yang diunduh/dicetak sesuai pilihan sekarang.")
 
 
 def tampil_hasil(folder: Path, paths: list[Path]) -> None:
@@ -149,8 +159,8 @@ def tampil_hasil(folder: Path, paths: list[Path]) -> None:
             width="stretch",
         )
         with st.expander("Download satu per satu"):
-            for p in paths:
-                st.download_button(p.name, p.read_bytes(), p.name, "application/pdf", key=f"dl_{p}")
+            for i, p in enumerate(paths):
+                st.download_button(p.name, p.read_bytes(), p.name, "application/pdf", key=f"dl_{i}_{p.name}")
 
     with c2:
         st.markdown("##### Cetak langsung")
