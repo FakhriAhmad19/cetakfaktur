@@ -1,0 +1,47 @@
+perusahaan:
+  nama: CV Contoh Sejahtera
+  alamat:
+  - Jl. Merdeka No. 123, Kel. Sukamaju, Kec. Cibeunying
+  - Bandung, Jawa Barat 40123
+  telepon: (022) 123-4567
+  email: admin@contohsejahtera.co.id
+  npwp: 01.234.567.8-901.000
+  logo: ''
+  inisial: CS
+  judul: FAKTUR
+  warna: '#1f3a5f'
+label:
+  no_faktur: No. Faktur
+  tanggal: Tanggal
+  jatuh_tempo: Jatuh Tempo
+  no_po: No. PO
+  dikirim_ke: Dikirim ke
+faktur:
+  jatuh_tempo_hari: 30
+  ppn_persen: 0
+pembayaran:
+  tampil: true
+  judul: Pembayaran ditransfer ke
+  rekening:
+  - bank: BCA KCP Dago
+    nomor: 123 456 7890
+    atas_nama: CV Contoh Sejahtera
+tanda_tangan:
+  kiri:
+    tampil: true
+    label: Penerima,
+  tengah:
+    tampil: false
+    label: Pengirim,
+  kanan:
+    tampil: true
+    label: Hormat kami,
+    nama: Budi Santoso
+    jabatan: ''
+    gambar: ''
+catatan:
+  judul: 'Catatan:'
+  poin:
+  - Barang yang sudah dibeli tidak dapat dikembalikan, kecuali ada perjanjian sebelumnya.
+  - Mohon cantumkan nomor faktur pada keterangan transfer.
+  - Faktur ini sah tanpa stempel apabila dicetak dari sistem.

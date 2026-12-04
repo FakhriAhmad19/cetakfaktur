@@ -1,8 +1,12 @@
+{#- Template faktur. Data: f (Faktur), r (Ringkasan), cfg (config), logo, ttd_gambar, jatuh_tempo -#}
+{%- set p = cfg.perusahaan -%}
+{%- set lb = cfg.label -%}
+{%- set tt = cfg.tanda_tangan -%}
 <!doctype html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Faktur INV-2026-0001</title>
+<title>{{ p.judul }} {{ f.no_faktur }}</title>
 <style>
   /* ===== Pengaturan kertas ===== */
   @page {
@@ -11,7 +15,7 @@
   }
 
   :root {
-    --aksen: #1f3a5f;      /* warna utama, tetap jelas di printer hitam-putih */
+    --aksen: {{ warna }};
     --garis: #c9ced6;
     --latar: #f2f4f7;
     --teks: #1a1a1a;
@@ -32,9 +36,9 @@
     print-color-adjust: exact;
   }
 
-  /* Tampilan di layar: kertas A4 di tengah latar abu-abu */
+  /* Tampilan di layar (preview): kertas A4 di tengah latar abu-abu */
   @media screen {
-    body { background: #e5e7eb; padding: 24px 0; }
+    body { background: #e5e7eb; padding: 16px 0; }
     .halaman {
       width: 210mm;
       min-height: 297mm;
@@ -54,7 +58,7 @@
 
   /* ===== Kop ===== */
   .kop td { padding: 0; }
-  .logo {
+  .logo-kotak {
     width: 16mm; height: 16mm;
     background: var(--aksen);
     color: #fff;
@@ -62,6 +66,7 @@
     text-align: center; line-height: 16mm;
     border-radius: 2mm;
   }
+  .logo-gambar { max-width: 30mm; max-height: 20mm; display: block; }
   .perusahaan { padding-left: 4mm !important; }
   .perusahaan .nama { font-size: 14pt; font-weight: 700; color: var(--aksen); margin-bottom: 1mm; }
   .perusahaan div { font-size: 9.5pt; color: var(--redup); }
@@ -74,7 +79,7 @@
   .info-faktur td { padding: 0.6mm 0 0.6mm 4mm; font-size: 10pt; }
   .info-faktur td:first-child { color: var(--redup); padding-left: 0; }
 
-  .garis-kop { border: 0; border-top: 2px solid var(--aksen); margin: 5mm 0 5mm; }
+  .garis-kop { border: 0; border-top: 2px solid var(--aksen); margin: 4mm 0 4mm; }
 
   /* ===== Pelanggan ===== */
   .pihak td { width: 50%; }
@@ -96,8 +101,10 @@
     font-size: 9.5pt; font-weight: 700;
     padding: 2.2mm 2mm; text-align: left;
   }
+  .item th.kanan { text-align: right; }
+  .item th.tengah { text-align: center; }
   .item td {
-    padding: 2.2mm 2mm;
+    padding: 1.8mm 2mm;
     border-bottom: 1px solid var(--garis);
     font-size: 10pt;
   }
@@ -117,7 +124,7 @@
     margin-right: 8mm;
   }
   .bayar { width: auto; margin-top: 4mm; margin-right: 8mm; font-size: 10pt; }
-  .bayar td { padding: 0.5mm 3mm 0.5mm 0; }
+  .bayar td { padding: 0.5mm 4mm 0.5mm 0; }
 
   .total td { padding: 1.6mm 2mm; font-size: 10.5pt; }
   .total td:last-child { text-align: right; white-space: nowrap; }
@@ -128,16 +135,19 @@
   }
 
   /* ===== Tanda tangan ===== */
-  .ttd { margin-top: 12mm; page-break-inside: avoid; }
-  .ttd td { width: 33.33%; text-align: center; font-size: 10.5pt; }
-  .ttd .ruang { height: 22mm; }
-  .ttd .nama-ttd { border-top: 1px solid var(--teks); display: inline-block; min-width: 45mm; padding-top: 1mm; }
+  .ttd { margin-top: 8mm; page-break-inside: avoid; }
+  .ttd td { width: 33.33%; text-align: center; font-size: 10.5pt; vertical-align: bottom; }
+  .ttd .ruang { height: 20mm; }
+  .ttd .ruang img { max-height: 20mm; max-width: 45mm; }
+  .ttd .garis-ttd { border-top: 1px solid var(--teks); width: 50mm; margin: 0 auto; padding-top: 1mm; min-height: 6mm; }
+  .ttd .jabatan { font-size: 9.5pt; color: var(--redup); }
 
   /* ===== Catatan ===== */
   .catatan {
-    margin-top: 10mm;
+    margin-top: 6mm;
     padding-top: 3mm;
     border-top: 1px dashed var(--garis);
+    page-break-inside: avoid;
     font-size: 9pt; color: var(--redup);
   }
   .catatan ol { margin: 1mm 0 0; padding-left: 4.5mm; }
@@ -149,21 +159,26 @@
   <!-- ===== KOP ===== -->
   <table class="kop">
     <tr>
-      <td style="width:16mm"><div class="logo">CS</div></td>
-      <td class="perusahaan">
-        <div class="nama">CV Contoh Sejahtera</div>
-        <div>Jl. Merdeka No. 123, Kel. Sukamaju, Kec. Cibeunying</div>
-        <div>Bandung, Jawa Barat 40123</div>
-        <div>Telp. (022) 123-4567 &nbsp;•&nbsp; admin@contohsejahtera.co.id</div>
-        <div>NPWP: 01.234.567.8-901.000</div>
+      {% if logo %}
+      <td style="width:1%"><img class="logo-gambar" src="{{ logo }}" alt=""></td>
+      {% elif p.inisial %}
+      <td style="width:16mm"><div class="logo-kotak">{{ p.inisial }}</div></td>
+      {% endif %}
+      <td class="perusahaan"{% if not logo and not p.inisial %} style="padding-left:0 !important"{% endif %}>
+        <div class="nama">{{ p.nama }}</div>
+        {% for baris in p.alamat %}<div>{{ baris }}</div>{% endfor %}
+        {% if p.telepon or p.email %}
+        <div>{% if p.telepon %}Telp. {{ p.telepon }}{% endif %}{% if p.telepon and p.email %} &nbsp;•&nbsp; {% endif %}{{ p.email }}</div>
+        {% endif %}
+        {% if p.npwp %}<div>NPWP: {{ p.npwp }}</div>{% endif %}
       </td>
       <td style="width:70mm">
-        <div class="judul">FAKTUR</div>
+        <div class="judul">{{ p.judul }}</div>
         <table class="info-faktur">
-          <tr><td>No. Faktur</td><td class="tebal">INV-2026-0001</td></tr>
-          <tr><td>Tanggal</td><td>4 Desember 2026</td></tr>
-          <tr><td>Jatuh Tempo</td><td>3 Januari 2027</td></tr>
-          <tr><td>No. PO</td><td>PO/MJ/1204</td></tr>
+          <tr><td>{{ lb.no_faktur }}</td><td class="tebal">{{ f.no_faktur }}</td></tr>
+          <tr><td>{{ lb.tanggal }}</td><td>{{ f.tanggal | tgl }}</td></tr>
+          {% if jatuh_tempo %}<tr><td>{{ lb.jatuh_tempo }}</td><td>{{ jatuh_tempo | tgl }}</td></tr>{% endif %}
+          {% if f.no_po %}<tr><td>{{ lb.no_po }}</td><td>{{ f.no_po }}</td></tr>{% endif %}
         </table>
       </td>
     </tr>
@@ -171,16 +186,15 @@
 
   <hr class="garis-kop">
 
-  <!-- ===== PELANGGAN ===== -->
+  <!-- ===== DIKIRIM KE ===== -->
   <table class="pihak">
     <tr>
       <td style="padding-right:3mm">
         <div class="kotak">
-          <div class="label">Dikirim ke</div>
-          <div class="nama-pelanggan">Gudang PT Maju Bersama</div>
-          <div>Jl. Soekarno-Hatta No. 210</div>
-          <div>Bandung, Jawa Barat 40286</div>
-          <div class="redup">Up. Bpk. Andi (Bag. Gudang)</div>
+          <div class="label">{{ lb.dikirim_ke }}</div>
+          <div class="nama-pelanggan">{{ f.kirim_nama }}</div>
+          {% for baris in f.kirim_alamat.splitlines() if baris.strip() %}<div>{{ baris }}</div>{% endfor %}
+          {% if f.kirim_up %}<div class="redup">{{ f.kirim_up }}</div>{% endif %}
         </div>
       </td>
       <td style="padding-left:3mm"></td>
@@ -196,98 +210,95 @@
         <th class="kanan" style="width:13mm">Qty</th>
         <th style="width:15mm">Satuan</th>
         <th class="kanan" style="width:26mm">Harga Satuan</th>
-        <th class="kanan" style="width:22mm">Diskon</th>
+        {% if r.ada_diskon %}<th class="kanan" style="width:22mm">Diskon</th>{% endif %}
         <th class="kanan" style="width:28mm">Jumlah</th>
       </tr>
     </thead>
     <tbody>
+      {% for it in f.items %}
       <tr>
-        <td class="tengah">1</td>
-        <td>Kertas HVS A4 80gsm<div class="ket">Merek SinarDunia, isi 500 lembar</div></td>
-        <td class="kanan">10</td><td>Rim</td>
-        <td class="kanan">52.000</td><td class="kanan">-</td>
-        <td class="kanan">520.000</td>
+        <td class="tengah">{{ loop.index }}</td>
+        <td>{{ it.nama_barang }}{% if it.keterangan %}<div class="ket">{{ it.keterangan }}</div>{% endif %}</td>
+        <td class="kanan">{{ it.qty | angka }}</td>
+        <td>{{ it.satuan }}</td>
+        <td class="kanan">{{ it.harga | angka }}</td>
+        {% if r.ada_diskon %}<td class="kanan">{{ (it.diskon | angka) if it.diskon else "-" }}</td>{% endif %}
+        <td class="kanan">{{ it.jumlah | angka }}</td>
       </tr>
-      <tr>
-        <td class="tengah">2</td>
-        <td>Tinta Printer Hitam 70ml</td>
-        <td class="kanan">4</td><td>Botol</td>
-        <td class="kanan">85.000</td><td class="kanan">20.000</td>
-        <td class="kanan">320.000</td>
-      </tr>
-      <tr>
-        <td class="tengah">3</td>
-        <td>Map Plastik Kancing Folio</td>
-        <td class="kanan">50</td><td>Pcs</td>
-        <td class="kanan">3.500</td><td class="kanan">-</td>
-        <td class="kanan">175.000</td>
-      </tr>
-      <tr>
-        <td class="tengah">4</td>
-        <td>Pulpen Gel 0.5mm Hitam</td>
-        <td class="kanan">2</td><td>Lusin</td>
-        <td class="kanan">36.000</td><td class="kanan">-</td>
-        <td class="kanan">72.000</td>
-      </tr>
-      <tr>
-        <td class="tengah">5</td>
-        <td>Stapler No. 10</td>
-        <td class="kanan">3</td><td>Pcs</td>
-        <td class="kanan">27.500</td><td class="kanan">-</td>
-        <td class="kanan">82.500</td>
-      </tr>
+      {% endfor %}
     </tbody>
   </table>
 
   <!-- ===== TERBILANG + TOTAL ===== -->
+  {%- set bayar = cfg.pembayaran -%}
+  {%- set rekening = bayar.rekening | selectattr("bank") | list -%}
   <table class="bawah">
     <tr>
       <td style="width:58%">
         <div class="terbilang">
           <div class="label" style="font-style:normal">Terbilang</div>
-          Satu juta seratus enam puluh sembilan ribu lima ratus rupiah
+          {{ r.terbilang }}
         </div>
+        {% if bayar.tampil and rekening %}
         <table class="bayar">
-          <tr><td colspan="2" class="label" style="padding-bottom:1mm">Pembayaran ditransfer ke</td></tr>
-          <tr><td class="redup">Bank</td><td>BCA KCP Dago</td></tr>
-          <tr><td class="redup">No. Rekening</td><td class="tebal">123 456 7890</td></tr>
-          <tr><td class="redup">Atas Nama</td><td>CV Contoh Sejahtera</td></tr>
+          <tr><td colspan="3" class="label" style="padding-bottom:1mm">{{ bayar.judul }}</td></tr>
+          {% for rek in rekening %}
+          <tr>
+            <td>{{ rek.bank }}</td>
+            <td class="tebal">{{ rek.nomor }}</td>
+            <td>{% if rek.atas_nama %}a.n. {{ rek.atas_nama }}{% endif %}</td>
+          </tr>
+          {% endfor %}
         </table>
+        {% endif %}
       </td>
       <td>
         <table class="total">
-          <tr><td>Total Harga</td><td>Rp 1.189.500</td></tr>
-          <tr><td>Total Diskon</td><td>- Rp 20.000</td></tr>
-          <tr class="grand"><td>TOTAL</td><td>Rp 1.169.500</td></tr>
+          {% if r.ada_diskon or r.ppn %}<tr><td>Total Harga</td><td>Rp {{ r.total_harga | angka }}</td></tr>{% endif %}
+          {% if r.ada_diskon %}<tr><td>Total Diskon</td><td>- Rp {{ r.total_diskon | angka }}</td></tr>{% endif %}
+          {% if r.ppn %}<tr><td>PPN {{ r.ppn_persen | angka }}%</td><td>Rp {{ r.ppn | angka }}</td></tr>{% endif %}
+          <tr class="grand"><td>TOTAL</td><td>Rp {{ r.total | angka }}</td></tr>
         </table>
       </td>
     </tr>
   </table>
 
   <!-- ===== TANDA TANGAN ===== -->
+  {% if tt.kiri.tampil or tt.tengah.tampil or tt.kanan.tampil %}
   <table class="ttd">
     <tr>
-      <td>Penerima,</td>
-      <td></td>
-      <td>Hormat kami,</td>
+      {% for posisi in ["kiri", "tengah", "kanan"] %}{% set k = tt[posisi] %}
+      <td>{% if k.tampil %}{{ k.label }}{% endif %}</td>
+      {% endfor %}
     </tr>
-    <tr><td class="ruang"></td><td></td><td class="ruang"></td></tr>
     <tr>
-      <td><span class="nama-ttd">(&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)</span></td>
-      <td></td>
-      <td><span class="nama-ttd">Budi Santoso</span></td>
+      {% for posisi in ["kiri", "tengah", "kanan"] %}
+      <td class="ruang">{% if posisi == "kanan" and tt.kanan.tampil and ttd_gambar %}<img src="{{ ttd_gambar }}" alt="">{% endif %}</td>
+      {% endfor %}
+    </tr>
+    <tr>
+      {% for posisi in ["kiri", "tengah", "kanan"] %}{% set k = tt[posisi] %}
+      <td>
+        {% if k.tampil %}
+        <div class="garis-ttd">{{ k.nama or "" }}</div>
+        {% if k.jabatan %}<div class="jabatan">{{ k.jabatan }}</div>{% endif %}
+        {% endif %}
+      </td>
+      {% endfor %}
     </tr>
   </table>
+  {% endif %}
 
   <!-- ===== CATATAN ===== -->
+  {%- set poin = cfg.catatan.poin | select | list -%}
+  {% if poin %}
   <div class="catatan">
-    <span class="tebal">Catatan:</span>
+    <span class="tebal">{{ cfg.catatan.judul }}</span>
     <ol>
-      <li>Barang yang sudah dibeli tidak dapat dikembalikan, kecuali ada perjanjian sebelumnya.</li>
-      <li>Mohon cantumkan nomor faktur pada keterangan transfer.</li>
-      <li>Faktur ini sah tanpa stempel apabila dicetak dari sistem.</li>
+      {% for c in poin %}<li>{{ c }}</li>{% endfor %}
     </ol>
   </div>
+  {% endif %}
 
 </div>
 </body>
